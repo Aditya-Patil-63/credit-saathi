@@ -6,12 +6,34 @@ import {
   type ManualProfileField,
   type ManualProfileFormValues,
 } from '../utils/manualProfileValidation'
+import type { SavedProfileResponse } from '../utils/profileApi'
+
+export type SavedProfileStatus =
+  | 'idle'
+  | 'loading'
+  | 'found'
+  | 'not_found'
+  | 'unavailable'
+
+export interface ApiFeedback {
+  tone: 'success' | 'error' | 'info'
+  message: string
+}
 
 interface ManualEntryFormProps {
   values: ManualProfileFormValues
   onChange: (values: ManualProfileFormValues) => void
   onSubmitProfile: (profile: CreditDemoProfile) => void
+  onSaveProfile: (
+    profile: CreditDemoProfile,
+  ) => Promise<{ ok: boolean; fields?: ManualProfileErrors }>
+  onLoadSaved: () => void
+  onDeleteSaved: () => Promise<void>
   onCancel: () => void
+  savedStatus: SavedProfileStatus
+  savedProfile: SavedProfileResponse | null
+  apiBusy: boolean
+  apiFeedback: ApiFeedback | null
 }
 
 const FIELDS: Array<{
@@ -53,9 +75,17 @@ export function ManualEntryForm({
   values,
   onChange,
   onSubmitProfile,
+  onSaveProfile,
+  onLoadSaved,
+  onDeleteSaved,
   onCancel,
+  savedStatus,
+  savedProfile,
+  apiBusy,
+  apiFeedback,
 }: ManualEntryFormProps) {
   const [errors, setErrors] = useState<ManualProfileErrors>({})
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   function handleFieldChange(field: ManualProfileField, nextValue: string) {
     onChange({
@@ -83,8 +113,115 @@ export function ManualEntryForm({
     onSubmitProfile(validation.profile)
   }
 
+  async function handleSaveClick() {
+    const validation = validateManualProfile(values)
+    if (!validation.valid) {
+      setErrors(validation.errors)
+      return
+    }
+    setErrors({})
+    const result = await onSaveProfile(validation.profile)
+    if (!result.ok && result.fields && Object.keys(result.fields).length > 0) {
+      setErrors(result.fields)
+    }
+  }
+
+  async function handleConfirmDelete() {
+    await onDeleteSaved()
+    setConfirmingDelete(false)
+  }
+
   return (
     <section className="manual-section" aria-labelledby="manual-entry-heading">
+      <div className="saved-profile-panel" aria-live="polite">
+        <div className="saved-profile-header">
+          <span className="saved-profile-title">Saved on this computer</span>
+          {savedStatus === 'loading' && (
+            <span className="saved-profile-meta">Checking…</span>
+          )}
+          {savedStatus === 'not_found' && (
+            <span className="saved-profile-meta">No saved profile</span>
+          )}
+          {savedStatus === 'unavailable' && (
+            <span className="saved-profile-meta saved-profile-meta-warn">
+              API unavailable
+            </span>
+          )}
+          {savedStatus === 'found' && savedProfile && (
+            <span className="saved-profile-meta saved-profile-meta-ok">
+              Saved profile available
+            </span>
+          )}
+        </div>
+
+        {savedStatus === 'found' && (
+          <div className="saved-profile-actions">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={apiBusy}
+              onClick={onLoadSaved}
+            >
+              Load saved profile
+            </button>
+
+            {confirmingDelete ? (
+              <div className="confirm-delete-group" role="group" aria-label="Confirm delete saved profile">
+                <span className="confirm-delete-text">Delete saved profile?</span>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  disabled={apiBusy}
+                  onClick={handleConfirmDelete}
+                >
+                  Confirm delete
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={apiBusy}
+                  onClick={() => setConfirmingDelete(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn-danger-outline"
+                disabled={apiBusy}
+                onClick={() => setConfirmingDelete(true)}
+              >
+                Delete saved profile
+              </button>
+            )}
+          </div>
+        )}
+
+        {savedStatus === 'unavailable' && (
+          <p className="saved-profile-description">
+            The local profile API is unavailable right now. You can still enter
+            your figures and run temporary simulations.
+          </p>
+        )}
+
+        {savedStatus === 'not_found' && (
+          <p className="saved-profile-description">
+            No saved profile was found on this computer. Use “Save on this
+            computer” below if you want to store your four amounts locally.
+          </p>
+        )}
+      </div>
+
+      {apiFeedback && (
+        <p
+          className={`api-feedback api-feedback-${apiFeedback.tone}`}
+          role={apiFeedback.tone === 'error' ? 'alert' : 'status'}
+        >
+          {apiFeedback.message}
+        </p>
+      )}
+
       <h2 id="manual-entry-heading" className="profile-heading">
         Enter your figures
       </h2>
@@ -138,14 +275,29 @@ export function ManualEntryForm({
           <button type="submit" className="btn-primary">
             Run simulation
           </button>
-          <button type="button" className="btn-secondary" onClick={onCancel}>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={apiBusy}
+            onClick={handleSaveClick}
+          >
+            {apiBusy ? 'Saving…' : 'Save on this computer'}
+          </button>
+          <button type="button" className="btn-link" onClick={onCancel}>
             Return to demos
           </button>
         </div>
 
+        <p className="save-explanation">
+          “Save on this computer” replaces any previously saved profile in the
+          local SQLite database. Slider values and demo profiles are never
+          saved.
+        </p>
+
         <p className="simulator-note">
-          These figures stay in memory only for this session. Nothing is saved
-          or sent to a server.
+          <strong>Privacy:</strong> “Run simulation” stays temporary in memory
+          only. Only clicking “Save on this computer” stores your four profile
+          amounts locally on this computer; you can delete them anytime.
         </p>
       </form>
     </section>

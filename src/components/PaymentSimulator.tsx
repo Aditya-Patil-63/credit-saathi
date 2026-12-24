@@ -123,7 +123,7 @@ export function PaymentSimulator({
 
       <p className="simulator-note">
         {profile.id === 'manual'
-          ? 'Read-only simulation using the figures you entered. Nothing is saved or sent to a server, and no credit score is predicted.'
+          ? 'Temporary simulation in memory only. Slider values are never saved; only clicking “Save on this computer” stores your four profile amounts locally.'
           : `Read-only simulation based on ${profile.name}’s saved profile. It does not change ${profile.possessivePronoun} profile or predict a credit score.`}
       </p>
     </section>
