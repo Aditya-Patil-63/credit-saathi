@@ -1,3 +1,5 @@
+import { DemoProfile } from './components/DemoProfile'
+import { riyaProfile } from './data/demoProfiles'
 import './App.css'
 
 function App() {
@@ -14,8 +16,11 @@ function App() {
         </h1>
 
         <p className="subtitle">
-          A simple tool to help you review payment safety before you proceed.
+          If Riya pays her credit card today, will she still have enough for her
+          next EMI?
         </p>
+
+        <DemoProfile profile={riyaProfile} />
       </section>
     </main>
   )
