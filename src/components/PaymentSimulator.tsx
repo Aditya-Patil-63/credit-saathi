@@ -25,9 +25,27 @@ function formatPercentage(value: number): string {
   return `${Number.isInteger(value) ? value : value.toFixed(1)}%`
 }
 
+function getExplanation(
+  profile: DemoProfileData,
+  result: ReturnType<typeof calculatePaymentSimulation>,
+): string {
+  const base = `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for her ${formatINR(profile.unpaidEmiDue)} EMI.`
+
+  if (result.cashOutcomeStatus === 'shortfall') {
+    return `${base} She would be ${formatINR(result.displayCashAmount)} short.`
+  }
+
+  if (result.cashOutcomeStatus === 'exact') {
+    return `${base} The EMI is covered, with no cash left.`
+  }
+
+  return `${base} ${formatINR(result.displayCashAmount)} would remain after the EMI.`
+}
+
 export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
   const [payment, setPayment] = useState<number>(INITIAL_PAYMENT)
   const result = calculatePaymentSimulation(profile, payment)
+  const explanation = getExplanation(profile, result)
 
   return (
     <section
@@ -82,6 +100,13 @@ export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
           </strong>
         </div>
       </div>
+
+      <p
+        className={`simulator-explanation simulator-explanation-${result.cashOutcomeStatus}`}
+        aria-live="polite"
+      >
+        {explanation}
+      </p>
 
       <p className="simulator-note">
         Read-only simulation based on Riya’s saved profile. It does not change

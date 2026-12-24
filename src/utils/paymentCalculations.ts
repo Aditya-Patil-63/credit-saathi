@@ -4,6 +4,7 @@ export type CashOutcomeStatus = 'shortfall' | 'exact' | 'surplus'
 
 export interface PaymentSimulationResult {
   estimatedUtilisationPct: number
+  cashBeforeEmi: number
   cashAfterEmi: number
   cashOutcomeStatus: CashOutcomeStatus
   cashOutcomeLabel: string
@@ -20,12 +21,13 @@ export function calculatePaymentSimulation(
         100
       : 0
 
-  const cashAfterEmi =
-    profile.cashAfterEssentials - payment - profile.unpaidEmiDue
+  const cashBeforeEmi = profile.cashAfterEssentials - payment
+  const cashAfterEmi = cashBeforeEmi - profile.unpaidEmiDue
 
   if (cashAfterEmi < 0) {
     return {
       estimatedUtilisationPct,
+      cashBeforeEmi,
       cashAfterEmi,
       cashOutcomeStatus: 'shortfall',
       cashOutcomeLabel: 'EMI shortfall',
@@ -36,6 +38,7 @@ export function calculatePaymentSimulation(
   if (cashAfterEmi === 0) {
     return {
       estimatedUtilisationPct,
+      cashBeforeEmi,
       cashAfterEmi,
       cashOutcomeStatus: 'exact',
       cashOutcomeLabel: 'EMI covered, no cash left',
@@ -45,6 +48,7 @@ export function calculatePaymentSimulation(
 
   return {
     estimatedUtilisationPct,
+    cashBeforeEmi,
     cashAfterEmi,
     cashOutcomeStatus: 'surplus',
     cashOutcomeLabel: 'Cash left after EMI',

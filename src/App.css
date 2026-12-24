@@ -241,8 +241,32 @@
   color: #047857;
 }
 
-.simulator-note {
+.simulator-explanation {
   margin: 1rem 0 0;
+  padding: 0.875rem 1rem;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+}
+
+.simulator-explanation-shortfall {
+  border-left-color: #dc2626;
+}
+
+.simulator-explanation-exact {
+  border-left-color: #d97706;
+}
+
+.simulator-explanation-surplus {
+  border-left-color: #059669;
+}
+
+.simulator-note {
+  margin: 0.875rem 0 0;
   font-size: 0.8rem;
   line-height: 1.45;
   color: var(--text-secondary);
