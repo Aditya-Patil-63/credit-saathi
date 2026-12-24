@@ -5,6 +5,7 @@ import {
   type ApiFeedback,
   type SavedProfileStatus,
 } from './components/ManualEntryForm'
+import { NextSteps } from './components/NextSteps'
 import { PaymentSimulator } from './components/PaymentSimulator'
 import { ProfileSelector } from './components/ProfileSelector'
 import {
@@ -327,6 +328,7 @@ function App() {
               )}
 
               <DemoProfile profile={manualProfile} />
+              <NextSteps profile={manualProfile} />
               <PaymentSimulator
                 key={`manual-${manualRunCount}`}
                 profile={manualProfile}
@@ -337,6 +339,7 @@ function App() {
         ) : (
           <>
             <DemoProfile profile={selectedDemoProfile} />
+            <NextSteps profile={selectedDemoProfile} />
             {selectedDemoProfile.hasCreditHistory && (
               <PaymentSimulator
                 key={selectedDemoProfile.id}
