@@ -9,8 +9,8 @@ import { NextSteps } from './components/NextSteps'
 import { PaymentSimulator } from './components/PaymentSimulator'
 import { ProfileSelector } from './components/ProfileSelector'
 import {
-  demoProfiles,
   arjunProfile,
+  demoProfiles,
   riyaProfile,
   type CreditDemoProfile,
 } from './data/demoProfiles'
@@ -29,6 +29,7 @@ import {
 } from './utils/profileApi'
 import './App.css'
 
+const IS_PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true'
 const RIYA_INITIAL_PAYMENT = 15000
 const MANUAL_MODE_ID = 'manual'
 
@@ -40,8 +41,10 @@ const EMPTY_MANUAL_VALUES: ManualProfileFormValues = {
 }
 
 function App() {
-  const [selectedId, setSelectedId] = useState<string>(riyaProfile.id)
-  const [hasSwitched, setHasSwitched] = useState<boolean>(false)
+  const [selectedId, setSelectedId] = useState<string>(
+    IS_PUBLIC_DEMO ? MANUAL_MODE_ID : riyaProfile.id,
+  )
+  const [hasSwitched, setHasSwitched] = useState<boolean>(IS_PUBLIC_DEMO)
   const [manualValues, setManualValues] =
     useState<ManualProfileFormValues>(EMPTY_MANUAL_VALUES)
   const [manualProfile, setManualProfile] = useState<CreditDemoProfile | null>(
@@ -70,7 +73,7 @@ function App() {
       : rawSelectedDemoProfile
 
   useEffect(() => {
-    if (!isManualSelected) {
+    if (IS_PUBLIC_DEMO || !isManualSelected) {
       return
     }
     let cancelled = false
@@ -111,7 +114,9 @@ function App() {
       return
     }
     setSelectedId(MANUAL_MODE_ID)
-    setSavedStatus('loading')
+    if (!IS_PUBLIC_DEMO) {
+      setSavedStatus('loading')
+    }
     setHasSwitched(true)
     setApiFeedback(null)
     setConfirmDeleteInSim(false)
@@ -131,6 +136,9 @@ function App() {
   async function handleSaveProfile(
     profile: CreditDemoProfile,
   ): Promise<{ ok: boolean; fields?: ManualProfileErrors }> {
+    if (IS_PUBLIC_DEMO) {
+      return { ok: false }
+    }
     setApiBusy(true)
     setApiFeedback(null)
     const result = await saveProfileToApi(profile)
@@ -141,7 +149,8 @@ function App() {
       setSavedStatus('found')
       setApiFeedback({
         tone: 'success',
-        message: 'Saved on this computer. Any previous saved profile was replaced.',
+        message:
+          'Saved on this computer. Any previous saved profile was replaced.',
       })
       return { ok: true }
     }
@@ -163,7 +172,7 @@ function App() {
   }
 
   function handleLoadSaved() {
-    if (!savedProfile) {
+    if (IS_PUBLIC_DEMO || !savedProfile) {
       return
     }
     setManualValues(savedProfileToFormValues(savedProfile))
@@ -178,6 +187,9 @@ function App() {
   }
 
   async function handleDeleteSaved() {
+    if (IS_PUBLIC_DEMO) {
+      return
+    }
     setApiBusy(true)
     setApiFeedback(null)
     const result = await deleteSavedProfile()
@@ -218,7 +230,7 @@ function App() {
   }
 
   const introText = isManualSelected
-    ? 'Enter your own figures to check whether paying your credit card leaves enough for your next EMI.'
+    ? 'If I pay my credit card today, will I still have enough for my next EMI?'
     : selectedDemoProfile.intro
 
   const hasSimulator = isManualSelected
@@ -246,6 +258,7 @@ function App() {
           onSelect={handleSelectDemo}
           onSelectManual={handleSelectManual}
           isManualSelected={isManualSelected}
+          isPublicDemo={IS_PUBLIC_DEMO}
         />
 
         <h1 id="safety-check-heading" className="heading">
@@ -264,6 +277,7 @@ function App() {
               onLoadSaved={handleLoadSaved}
               onDeleteSaved={handleDeleteSaved}
               onCancel={handleReturnToDemos}
+              isPublicDemo={IS_PUBLIC_DEMO}
               savedStatus={savedStatus}
               savedProfile={savedProfile}
               apiBusy={apiBusy}
@@ -282,58 +296,62 @@ function App() {
                 >
                   Edit details
                 </button>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  disabled={apiBusy}
-                  onClick={() => handleSaveProfile(manualProfile)}
-                >
-                  {apiBusy ? 'Saving…' : 'Save on this computer'}
-                </button>
-                {savedStatus === 'found' &&
-                  (confirmDeleteInSim ? (
-                    <div
-                      className="confirm-delete-group"
-                      role="group"
-                      aria-label="Confirm delete saved profile"
-                    >
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        disabled={apiBusy}
-                        onClick={handleDeleteSaved}
-                      >
-                        Confirm delete
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        disabled={apiBusy}
-                        onClick={() => setConfirmDeleteInSim(false)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
+                {!IS_PUBLIC_DEMO && (
+                  <>
                     <button
                       type="button"
-                      className="btn-danger-outline"
+                      className="btn-secondary"
                       disabled={apiBusy}
-                      onClick={() => setConfirmDeleteInSim(true)}
+                      onClick={() => handleSaveProfile(manualProfile)}
                     >
-                      Delete saved profile
+                      {apiBusy ? 'Saving…' : 'Save on this computer'}
                     </button>
-                  ))}
-                <button
-                  type="button"
-                  className="btn-link"
-                  onClick={handleReturnToDemos}
-                >
-                  Return to demos
-                </button>
+                    {savedStatus === 'found' &&
+                      (confirmDeleteInSim ? (
+                        <div
+                          className="confirm-delete-group"
+                          role="group"
+                          aria-label="Confirm delete saved profile"
+                        >
+                          <button
+                            type="button"
+                            className="btn-danger"
+                            disabled={apiBusy}
+                            onClick={handleDeleteSaved}
+                          >
+                            Confirm delete
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={apiBusy}
+                            onClick={() => setConfirmDeleteInSim(false)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-danger-outline"
+                          disabled={apiBusy}
+                          onClick={() => setConfirmDeleteInSim(true)}
+                        >
+                          Delete saved profile
+                        </button>
+                      ))}
+                    <button
+                      type="button"
+                      className="btn-link"
+                      onClick={handleReturnToDemos}
+                    >
+                      Return to demos
+                    </button>
+                  </>
+                )}
               </div>
 
-              {apiFeedback && (
+              {!IS_PUBLIC_DEMO && apiFeedback && (
                 <p
                   className={`api-feedback api-feedback-${apiFeedback.tone}`}
                   role={apiFeedback.tone === 'error' ? 'alert' : 'status'}
@@ -345,14 +363,15 @@ function App() {
               <div className="workspace-grid">
                 <div className="workspace-left">
                   <DemoProfile profile={manualProfile} />
-                  <NextSteps profile={manualProfile} />
                 </div>
                 <div className="workspace-right">
                   <PaymentSimulator
                     key={`manual-${manualRunCount}`}
                     profile={manualProfile}
                     initialPayment={0}
+                    isPublicDemo={IS_PUBLIC_DEMO}
                   />
+                  <NextSteps profile={manualProfile} />
                 </div>
               </div>
             </>
@@ -379,14 +398,15 @@ function App() {
                 onConfirmEmiPaid={() => setArjunEmiPaid(true)}
                 onResetDemo={() => setArjunEmiPaid(false)}
               />
-              <NextSteps profile={selectedDemoProfile} />
             </div>
             <div className="workspace-right">
               <PaymentSimulator
                 key={`${selectedDemoProfile.id}-${selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid ? 'paid' : 'default'}`}
                 profile={selectedDemoProfile}
                 initialPayment={hasSwitched ? 0 : RIYA_INITIAL_PAYMENT}
+                isPublicDemo={IS_PUBLIC_DEMO}
               />
+              <NextSteps profile={selectedDemoProfile} />
             </div>
           </div>
         ) : (

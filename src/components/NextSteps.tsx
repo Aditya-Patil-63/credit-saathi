@@ -15,7 +15,9 @@ export function NextSteps({ profile }: NextStepsProps) {
     >
       <div className="next-steps-header">
         <h2 id="next-steps-heading" className="profile-heading">
-          Your next steps
+          {profile.hasCreditHistory
+            ? 'Before this card payment'
+            : 'Your next steps'}
         </h2>
         {profile.hasCreditHistory && (
           <span className="next-steps-subtitle">
