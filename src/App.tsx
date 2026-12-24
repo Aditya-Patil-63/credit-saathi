@@ -10,9 +10,11 @@ import { PaymentSimulator } from './components/PaymentSimulator'
 import { ProfileSelector } from './components/ProfileSelector'
 import {
   demoProfiles,
+  arjunProfile,
   riyaProfile,
   type CreditDemoProfile,
 } from './data/demoProfiles'
+import { getEffectiveDemoProfileAfterEmiPayment } from './utils/demoEmiAction'
 import type {
   ManualProfileErrors,
   ManualProfileFormValues,
@@ -55,11 +57,17 @@ function App() {
   const [apiBusy, setApiBusy] = useState<boolean>(false)
   const [apiFeedback, setApiFeedback] = useState<ApiFeedback | null>(null)
   const [confirmDeleteInSim, setConfirmDeleteInSim] = useState<boolean>(false)
+  const [arjunEmiPaid, setArjunEmiPaid] = useState<boolean>(false)
 
   const isManualSelected = selectedId === MANUAL_MODE_ID
 
-  const selectedDemoProfile =
+  const rawSelectedDemoProfile =
     demoProfiles.find((profile) => profile.id === selectedId) ?? riyaProfile
+
+  const selectedDemoProfile =
+    rawSelectedDemoProfile.id === arjunProfile.id
+      ? getEffectiveDemoProfileAfterEmiPayment(arjunProfile, arjunEmiPaid)
+      : rawSelectedDemoProfile
 
   useEffect(() => {
     if (!isManualSelected) {
@@ -338,11 +346,29 @@ function App() {
           )
         ) : (
           <>
-            <DemoProfile profile={selectedDemoProfile} />
+            <DemoProfile
+              profile={selectedDemoProfile}
+              canRecordEmiPaid={selectedDemoProfile.id === arjunProfile.id}
+              isEmiPaid={
+                selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid
+              }
+              originalCashAmount={
+                selectedDemoProfile.id === arjunProfile.id
+                  ? arjunProfile.cashAfterEssentials
+                  : undefined
+              }
+              originalEmiAmount={
+                selectedDemoProfile.id === arjunProfile.id
+                  ? arjunProfile.unpaidEmiDue
+                  : undefined
+              }
+              onConfirmEmiPaid={() => setArjunEmiPaid(true)}
+              onResetDemo={() => setArjunEmiPaid(false)}
+            />
             <NextSteps profile={selectedDemoProfile} />
             {selectedDemoProfile.hasCreditHistory && (
               <PaymentSimulator
-                key={selectedDemoProfile.id}
+                key={`${selectedDemoProfile.id}-${selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid ? 'paid' : 'default'}`}
                 profile={selectedDemoProfile}
                 initialPayment={hasSwitched ? 0 : RIYA_INITIAL_PAYMENT}
               />

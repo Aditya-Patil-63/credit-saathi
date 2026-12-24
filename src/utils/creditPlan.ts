@@ -87,6 +87,15 @@ export function generateNextSteps(profile: DemoProfileData): NextStepAction[] {
             ? 'warning'
             : 'success',
     })
+  } else if (profile.emiLabel === 'EMI recorded as paid') {
+    actions.push({
+      id: 'emi-recorded-paid',
+      badge: 'Updated',
+      title: 'EMI recorded as paid',
+      description: `The overdue warning has been removed in this demo. Available cash is now ${formatINR(profile.cashAfterEssentials)} and unpaid EMI due is ₹0. Your card balance remains ${formatINR(profile.outstandingCardBalance)}.`,
+      priority: 'normal',
+      tone: 'success',
+    })
   }
 
   // 3. Card utilisation (using 30% as an illustrative benchmark, not a guaranteed threshold)
