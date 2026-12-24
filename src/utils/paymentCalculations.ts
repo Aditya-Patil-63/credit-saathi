@@ -1,4 +1,4 @@
-import type { DemoProfileData } from '../data/demoProfiles'
+import type { CreditDemoProfile } from '../data/demoProfiles'
 
 export type CashOutcomeStatus = 'shortfall' | 'exact' | 'surplus'
 
@@ -12,7 +12,7 @@ export interface PaymentSimulationResult {
 }
 
 export function calculatePaymentSimulation(
-  profile: DemoProfileData,
+  profile: CreditDemoProfile,
   payment: number,
 ): PaymentSimulationResult {
   const estimatedUtilisationPct =

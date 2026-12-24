@@ -98,6 +98,86 @@
   color: var(--text-secondary);
 }
 
+.profile-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.selector-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.selector-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.selector-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.selector-btn-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.selector-btn-active:hover {
+  color: #ffffff;
+}
+
+.profile-item-overdue {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.profile-item-overdue .profile-label {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.profile-item-overdue .profile-value {
+  color: #991b1b;
+}
+
+.profile-item-muted {
+  background-color: var(--bg);
+  border-style: dashed;
+}
+
+.profile-status {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.no-history-note {
+  margin: 1rem 0 0;
+  padding: 0.875rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
 .profile-value {
   margin: 0;
   font-size: 1.5rem;

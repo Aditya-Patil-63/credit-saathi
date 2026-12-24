@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import type { DemoProfileData } from '../data/demoProfiles'
+import type { CreditDemoProfile } from '../data/demoProfiles'
 import { calculatePaymentSimulation } from '../utils/paymentCalculations'
 
 interface PaymentSimulatorProps {
-  profile: DemoProfileData
+  profile: CreditDemoProfile
+  initialPayment: number
 }
 
 const MIN_PAYMENT = 0
-const MAX_PAYMENT = 18000
 const PAYMENT_STEP = 500
-const INITIAL_PAYMENT = 15000
 
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -26,24 +25,33 @@ function formatPercentage(value: number): string {
 }
 
 function getExplanation(
-  profile: DemoProfileData,
+  profile: CreditDemoProfile,
   result: ReturnType<typeof calculatePaymentSimulation>,
 ): string {
-  const base = `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for her ${formatINR(profile.unpaidEmiDue)} EMI.`
+  const emiWord = profile.emiStatus === 'overdue' ? 'overdue EMI' : 'EMI'
+  const base = `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for ${profile.possessivePronoun} ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
 
   if (result.cashOutcomeStatus === 'shortfall') {
-    return `${base} She would be ${formatINR(result.displayCashAmount)} short.`
+    return `${base} ${profile.subjectPronoun} would be ${formatINR(result.displayCashAmount)} short.`
   }
 
   if (result.cashOutcomeStatus === 'exact') {
-    return `${base} The EMI is covered, with no cash left.`
+    return `${base} The ${emiWord} is covered, with no cash left.`
   }
 
-  return `${base} ${formatINR(result.displayCashAmount)} would remain after the EMI.`
+  return `${base} ${formatINR(result.displayCashAmount)} would remain after the ${emiWord}.`
 }
 
-export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
-  const [payment, setPayment] = useState<number>(INITIAL_PAYMENT)
+export function PaymentSimulator({
+  profile,
+  initialPayment,
+}: PaymentSimulatorProps) {
+  const maxPayment = Math.min(
+    profile.outstandingCardBalance,
+    profile.cashAfterEssentials,
+  )
+  const safeInitial = Math.min(Math.max(initialPayment, MIN_PAYMENT), maxPayment)
+  const [payment, setPayment] = useState<number>(safeInitial)
   const result = calculatePaymentSimulation(profile, payment)
   const explanation = getExplanation(profile, result)
 
@@ -73,7 +81,7 @@ export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
         id="simulated-card-payment"
         type="range"
         min={MIN_PAYMENT}
-        max={MAX_PAYMENT}
+        max={maxPayment}
         step={PAYMENT_STEP}
         value={payment}
         onChange={(event) => setPayment(Number(event.target.value))}
@@ -82,7 +90,7 @@ export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
 
       <div className="slider-bounds" aria-hidden="true">
         <span>{formatINR(MIN_PAYMENT)}</span>
-        <span>{formatINR(MAX_PAYMENT)}</span>
+        <span>{formatINR(maxPayment)}</span>
       </div>
 
       <div className="results-grid" aria-live="polite">
@@ -109,8 +117,9 @@ export function PaymentSimulator({ profile }: PaymentSimulatorProps) {
       </p>
 
       <p className="simulator-note">
-        Read-only simulation based on Riya’s saved profile. It does not change
-        her profile or predict a credit score.
+        Read-only simulation based on {profile.name}’s saved profile. It does
+        not change {profile.possessivePronoun} profile or predict a credit
+        score.
       </p>
     </section>
   )
