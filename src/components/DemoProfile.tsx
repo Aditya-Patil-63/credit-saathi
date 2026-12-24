@@ -137,23 +137,33 @@ export function DemoProfile({
             key={item.id}
             className={`profile-item${item.isOverdue ? ' profile-item-overdue' : ''}${item.isPaid ? ' profile-item-paid' : ''}`}
           >
-            <dt className="profile-label">{item.label}</dt>
-            <dd className="profile-value">{formatINR(item.value)}</dd>
+            {item.id === 'emi' && item.isPaid ? (
+              <>
+                <dt className="profile-label">EMI recorded as paid</dt>
+                <dd className="profile-value">
+                  {formatINR(originalEmiAmount ?? 0)} paid
+                </dd>
+                <p className="emi-paid-status">
+                  {formatINR(item.value)} still due
+                </p>
+              </>
+            ) : (
+              <>
+                <dt className="profile-label">{item.label}</dt>
+                <dd className="profile-value">{formatINR(item.value)}</dd>
 
-            {item.id === 'emi' && canRecordEmiPaid && !isEmiPaid && (
-              <div className="profile-card-action">
-                <button
-                  type="button"
-                  className="btn-emi-action"
-                  onClick={() => setConfirmOpen(true)}
-                >
-                  Record EMI as paid
-                </button>
-              </div>
-            )}
-
-            {item.id === 'emi' && isEmiPaid && (
-              <p className="emi-paid-status">EMI recorded as paid</p>
+                {item.id === 'emi' && canRecordEmiPaid && !isEmiPaid && (
+                  <div className="profile-card-action">
+                    <button
+                      type="button"
+                      className="btn-emi-action"
+                      onClick={() => setConfirmOpen(true)}
+                    >
+                      Record EMI as paid
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         ))}

@@ -19,7 +19,9 @@ export function NextSteps({ profile }: NextStepsProps) {
         </h2>
         {profile.hasCreditHistory && (
           <span className="next-steps-subtitle">
-            Based on the saved profile, not the slider
+            {profile.id === 'manual'
+              ? 'Based on your entered profile, not the slider'
+              : 'Based on the demo profile, not the slider'}
           </span>
         )}
       </div>

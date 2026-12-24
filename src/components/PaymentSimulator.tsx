@@ -26,10 +26,23 @@ function formatPercentage(value: number): string {
 
 function getExplanation(
   profile: CreditDemoProfile,
+  payment: number,
   result: ReturnType<typeof calculatePaymentSimulation>,
 ): string {
-  const emiWord = profile.emiStatus === 'overdue' ? 'overdue EMI' : 'EMI'
   const isManual = profile.id === 'manual'
+
+  if (profile.unpaidEmiDue === 0) {
+    if (payment === 0) {
+      return isManual
+        ? `No card payment simulated. You have ${formatINR(result.cashBeforeEmi)} available and no unpaid EMI.`
+        : `No card payment simulated. ${profile.name} has ${formatINR(result.cashBeforeEmi)} available and no unpaid EMI.`
+    }
+    return isManual
+      ? `After this payment, you would have ${formatINR(result.displayCashAmount)} remaining and no unpaid EMI.`
+      : `After this payment, ${profile.name} would have ${formatINR(result.displayCashAmount)} remaining and no unpaid EMI.`
+  }
+
+  const emiWord = profile.emiStatus === 'overdue' ? 'overdue EMI' : 'EMI'
   const base = isManual
     ? `After this payment, you would have ${formatINR(result.cashBeforeEmi)} left for your ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
     : `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for ${profile.possessivePronoun} ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
@@ -58,7 +71,11 @@ export function PaymentSimulator({
   const safeInitial = Math.min(Math.max(initialPayment, MIN_PAYMENT), maxPayment)
   const [payment, setPayment] = useState<number>(safeInitial)
   const result = calculatePaymentSimulation(profile, payment)
-  const explanation = getExplanation(profile, result)
+  const explanation = getExplanation(profile, payment, result)
+  const cashLabel =
+    profile.unpaidEmiDue === 0 && result.cashOutcomeStatus === 'surplus'
+      ? 'Cash remaining'
+      : result.cashOutcomeLabel
 
   return (
     <section
@@ -107,7 +124,7 @@ export function PaymentSimulator({
         </div>
 
         <div className={`result-card result-${result.cashOutcomeStatus}`}>
-          <span className="result-label">{result.cashOutcomeLabel}</span>
+          <span className="result-label">{cashLabel}</span>
           <strong className="result-value">
             {formatINR(result.displayCashAmount)}
           </strong>

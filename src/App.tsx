@@ -221,9 +221,16 @@ function App() {
     ? 'Enter your own figures to check whether paying your credit card leaves enough for your next EMI.'
     : selectedDemoProfile.intro
 
+  const hasSimulator = isManualSelected
+    ? !isEditingManual && Boolean(manualProfile)
+    : selectedDemoProfile.hasCreditHistory
+
   return (
     <main className="page">
-      <section className="card" aria-labelledby="safety-check-heading">
+      <section
+        className={`card${hasSimulator ? ' card-wide' : ''}`}
+        aria-labelledby="safety-check-heading"
+      >
         <div className="top-row">
           <span className="app-name">Credit Saathi</span>
           <span
@@ -335,44 +342,57 @@ function App() {
                 </p>
               )}
 
-              <DemoProfile profile={manualProfile} />
-              <NextSteps profile={manualProfile} />
-              <PaymentSimulator
-                key={`manual-${manualRunCount}`}
-                profile={manualProfile}
-                initialPayment={0}
-              />
+              <div className="workspace-grid">
+                <div className="workspace-left">
+                  <DemoProfile profile={manualProfile} />
+                  <NextSteps profile={manualProfile} />
+                </div>
+                <div className="workspace-right">
+                  <PaymentSimulator
+                    key={`manual-${manualRunCount}`}
+                    profile={manualProfile}
+                    initialPayment={0}
+                  />
+                </div>
+              </div>
             </>
           )
-        ) : (
-          <>
-            <DemoProfile
-              profile={selectedDemoProfile}
-              canRecordEmiPaid={selectedDemoProfile.id === arjunProfile.id}
-              isEmiPaid={
-                selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid
-              }
-              originalCashAmount={
-                selectedDemoProfile.id === arjunProfile.id
-                  ? arjunProfile.cashAfterEssentials
-                  : undefined
-              }
-              originalEmiAmount={
-                selectedDemoProfile.id === arjunProfile.id
-                  ? arjunProfile.unpaidEmiDue
-                  : undefined
-              }
-              onConfirmEmiPaid={() => setArjunEmiPaid(true)}
-              onResetDemo={() => setArjunEmiPaid(false)}
-            />
-            <NextSteps profile={selectedDemoProfile} />
-            {selectedDemoProfile.hasCreditHistory && (
+        ) : selectedDemoProfile.hasCreditHistory ? (
+          <div className="workspace-grid">
+            <div className="workspace-left">
+              <DemoProfile
+                profile={selectedDemoProfile}
+                canRecordEmiPaid={selectedDemoProfile.id === arjunProfile.id}
+                isEmiPaid={
+                  selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid
+                }
+                originalCashAmount={
+                  selectedDemoProfile.id === arjunProfile.id
+                    ? arjunProfile.cashAfterEssentials
+                    : undefined
+                }
+                originalEmiAmount={
+                  selectedDemoProfile.id === arjunProfile.id
+                    ? arjunProfile.unpaidEmiDue
+                    : undefined
+                }
+                onConfirmEmiPaid={() => setArjunEmiPaid(true)}
+                onResetDemo={() => setArjunEmiPaid(false)}
+              />
+              <NextSteps profile={selectedDemoProfile} />
+            </div>
+            <div className="workspace-right">
               <PaymentSimulator
                 key={`${selectedDemoProfile.id}-${selectedDemoProfile.id === arjunProfile.id && arjunEmiPaid ? 'paid' : 'default'}`}
                 profile={selectedDemoProfile}
                 initialPayment={hasSwitched ? 0 : RIYA_INITIAL_PAYMENT}
               />
-            )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <DemoProfile profile={selectedDemoProfile} />
+            <NextSteps profile={selectedDemoProfile} />
           </>
         )}
       </section>

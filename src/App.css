@@ -889,3 +889,54 @@
   gap: 0.625rem;
   justify-content: flex-end;
 }
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.workspace-left,
+.workspace-right {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .card-wide {
+    max-width: 72rem;
+    padding: 2.25rem 2.5rem;
+  }
+
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+
+  .workspace-left .profile-section {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .workspace-right .simulator-section {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    padding: 1.5rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .workspace-right .result-neutral {
+    background-color: var(--surface);
+  }
+
+  .workspace-right .simulator-explanation {
+    background-color: var(--surface);
+  }
+}
