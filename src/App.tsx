@@ -1,4 +1,5 @@
 import { DemoProfile } from './components/DemoProfile'
+import { PaymentSimulator } from './components/PaymentSimulator'
 import { riyaProfile } from './data/demoProfiles'
 import './App.css'
 
@@ -21,6 +22,7 @@ function App() {
         </p>
 
         <DemoProfile profile={riyaProfile} />
+        <PaymentSimulator profile={riyaProfile} />
       </section>
     </main>
   )
