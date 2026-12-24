@@ -29,10 +29,15 @@ function getExplanation(
   result: ReturnType<typeof calculatePaymentSimulation>,
 ): string {
   const emiWord = profile.emiStatus === 'overdue' ? 'overdue EMI' : 'EMI'
-  const base = `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for ${profile.possessivePronoun} ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
+  const isManual = profile.id === 'manual'
+  const base = isManual
+    ? `After this payment, you would have ${formatINR(result.cashBeforeEmi)} left for your ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
+    : `After this payment, ${profile.name} would have ${formatINR(result.cashBeforeEmi)} left for ${profile.possessivePronoun} ${formatINR(profile.unpaidEmiDue)} ${emiWord}.`
 
   if (result.cashOutcomeStatus === 'shortfall') {
-    return `${base} ${profile.subjectPronoun} would be ${formatINR(result.displayCashAmount)} short.`
+    return isManual
+      ? `${base} You would be ${formatINR(result.displayCashAmount)} short.`
+      : `${base} ${profile.subjectPronoun} would be ${formatINR(result.displayCashAmount)} short.`
   }
 
   if (result.cashOutcomeStatus === 'exact') {
@@ -117,9 +122,9 @@ export function PaymentSimulator({
       </p>
 
       <p className="simulator-note">
-        Read-only simulation based on {profile.name}’s saved profile. It does
-        not change {profile.possessivePronoun} profile or predict a credit
-        score.
+        {profile.id === 'manual'
+          ? 'Read-only simulation using the figures you entered. Nothing is saved or sent to a server, and no credit score is predicted.'
+          : `Read-only simulation based on ${profile.name}’s saved profile. It does not change ${profile.possessivePronoun} profile or predict a credit score.`}
       </p>
     </section>
   )

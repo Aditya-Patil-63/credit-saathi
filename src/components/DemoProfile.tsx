@@ -78,7 +78,7 @@ export function DemoProfile({ profile }: DemoProfileProps) {
       aria-labelledby={`profile-${profile.id}-heading`}
     >
       <h2 id={`profile-${profile.id}-heading`} className="profile-heading">
-        {profile.name}’s Profile
+        {profile.id === 'manual' ? 'Your Profile' : `${profile.name}’s Profile`}
       </h2>
 
       <dl className="profile-grid">
